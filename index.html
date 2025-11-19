@@ -1,0 +1,123 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+using namespace std;
+
+class Crop {
+public:
+    string name;
+    double area;      // in acres
+    double cost;      // cost of cultivation
+    double expectedYield; // in quintals
+
+    Crop(string n, double a, double c, double y) {
+        name = n;
+        area = a;
+        cost = c;
+        expectedYield = y;
+    }
+};
+
+class AgricultureSystem {
+private:
+    vector<Crop> crops;
+
+public:
+    void addCrop() {
+        string name;
+        double area, cost, yield;
+
+        cout << "\nEnter Crop Name: ";
+        cin >> name;
+
+        cout << "Enter Area (in acres): ";
+        cin >> area;
+
+        cout << "Enter Cultivation Cost: ";
+        cin >> cost;
+
+        cout << "Enter Expected Yield (quintals): ";
+        cin >> yield;
+
+        crops.push_back(Crop(name, area, cost, yield));
+        cout << "\nCrop Added Successfully!\n";
+    }
+
+    void displayCrops() {
+        if (crops.empty()) {
+            cout << "\nNo crops entered yet.\n";
+            return;
+        }
+
+        cout << "\n--- Crop Details ---\n";
+        cout << left << setw(15) << "Name"
+             << setw(10) << "Area"
+             << setw(15) << "Cost"
+             << setw(15) << "Yield\n";
+
+        for (auto &c : crops) {
+            cout << left << setw(15) << c.name
+                 << setw(10) << c.area
+                 << setw(15) << c.cost
+                 << setw(15) << c.expectedYield << "\n";
+        }
+    }
+
+    void saveToFile() {
+        ofstream file("crops_data.txt");
+
+        for (auto &c : crops) {
+            file << c.name << " "
+                 << c.area << " "
+                 << c.cost << " "
+                 << c.expectedYield << "\n";
+        }
+
+        file.close();
+        cout << "\nData saved to crops_data.txt\n";
+    }
+
+    void loadFromFile() {
+        ifstream file("crops_data.txt");
+        crops.clear();
+
+        string name;
+        double area, cost, yield;
+
+        while (file >> name >> area >> cost >> yield) {
+            crops.push_back(Crop(name, area, cost, yield));
+        }
+
+        file.close();
+        cout << "\nData loaded from file.\n";
+    }
+};
+
+int main() {
+    AgricultureSystem system;
+    int choice;
+
+    while (true) {
+        cout << "\n===== Agriculture Management System =====\n";
+        cout << "1. Add Crop\n";
+        cout << "2. Display All Crops\n";
+        cout << "3. Save Data to File\n";
+        cout << "4. Load Data from File\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: system.addCrop(); break;
+        case 2: system.displayCrops(); break;
+        case 3: system.saveToFile(); break;
+        case 4: system.loadFromFile(); break;
+        case 5: 
+            cout << "Exiting..."; 
+            return 0;
+        default:
+            cout << "Invalid option!\n";
+        }
+    }
+}
